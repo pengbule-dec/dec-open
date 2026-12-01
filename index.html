@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>DEC证券 · 正在进入开户通道</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(29,53,110,.9) 0%, rgba(16,28,62,.45) 45%, transparent 72%),
+      radial-gradient(ellipse 70% 40% at 90% 30%, rgba(212,175,55,.10) 0%, transparent 62%),
+      linear-gradient(160deg,#0e1a3d 0%,#0a1330 40%,#070d22 72%,#050916 100%);
+    color:#e8ecf6; min-height:100vh; display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 26px;max-width:520px;margin:0 auto;width:100%}
+
+  /* 品牌头 */
+  .brand{margin-top:46px;display:flex;align-items:center;gap:9px;opacity:.92}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:#d4af37;box-shadow:0 0 10px rgba(212,175,55,.9)}
+  .brand .name{font-size:13px;letter-spacing:3px;color:#c9d3ea;font-weight:600}
+  .brand .sep{color:#3b4a6e}
+  .brand .sub{font-size:13px;letter-spacing:2px;color:#8fa0c0}
+
+  /* 主视觉 */
+  .stage{margin-top:52px;text-align:center;width:100%}
+  .gold-ring{width:104px;height:104px;margin:0 auto;position:relative}
+  .gold-ring svg{position:absolute;inset:0;width:100%;height:100%}
+  .ring-spin{animation:spin 1.4s linear infinite;transform-origin:50% 50%}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ring-core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .ring-core span{font-size:34px;font-weight:900;
+    background:linear-gradient(180deg,#fbe9a0,#f0c93f 45%,#c79c2c);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+
+  h1{margin-top:30px;font-size:25px;font-weight:800;letter-spacing:1px;color:#fff}
+  .sub{margin-top:11px;font-size:14px;color:#a9b5d2;line-height:1.7;min-height:24px}
+
+  /* 进度条 */
+  .bar{margin-top:26px;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;border-radius:99px;
+    background:linear-gradient(90deg,#8a6a1c,#d4af37 40%,#f7e08a 70%,#d4af37);
+    transition:width .3s ease;box-shadow:0 0 12px rgba(212,175,55,.6)}
+  .bar-cap{margin-top:10px;font-size:12px;color:#7f8eae;letter-spacing:1px;display:flex;justify-content:space-between}
+
+  /* 通道提示 */
+  .chan{margin-top:30px;width:100%;border-radius:14px;border:1px solid rgba(212,175,55,.28);
+    background:linear-gradient(180deg,rgba(212,175,55,.08),rgba(10,16,38,.6));padding:14px 16px;
+    display:flex;align-items:center;gap:11px}
+  .chan .ic{width:30px;height:30px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(212,175,55,.16);font-size:14px}
+  .chan .tx{font-size:13px;color:#c5cfe6;line-height:1.5}
+  .chan .tx b{color:#f3d979;font-weight:700}
+
+  /* 兜底 */
+  .fallback{margin-top:auto;width:100%;padding:26px 0 34px;display:none}
+  .fallback.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .fallback .tip{font-size:13px;color:#9daacb;text-align:center;line-height:1.7;margin-bottom:14px}
+  .link-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 18px;
+    border-radius:12px;background:linear-gradient(135deg,rgba(43,87,196,.30),rgba(16,28,62,.85));
+    border:1px solid rgba(212,175,55,.35);color:#fff;font-size:15px;font-weight:700;letter-spacing:1px;
+    text-decoration:none;margin-bottom:10px}
+  .link-btn:active{transform:scale(.985)}
+  .link-btn .arrow{color:#f3d979;font-size:16px}
+  .link-btn .tag{font-size:11px;font-weight:700;color:#1a1206;background:linear-gradient(90deg,#d4af37,#f5dc82);
+    border-radius:3px;padding:2px 7px;margin-left:9px;letter-spacing:0}
+  .foot{padding:18px 0 26px;text-align:center;font-size:11px;color:#5f6d8c;letter-spacing:1px}
+
+  /* 微信内打开：复制链接面板 */
+  .wxblock{margin-top:24px;width:100%;display:none}
+  .wxblock.show{display:block;animation:fade .4s ease}
+  .wxblock .warn{width:64px;height:64px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.55);font-size:30px}
+  .wxblock h2{margin-top:14px;text-align:center;font-size:17px;font-weight:800;color:#f3d979;letter-spacing:3px}
+  .wxblock p{margin-top:10px;text-align:center;font-size:13px;color:#a9b5d2;line-height:1.9}
+  .wxbtn{display:block;width:100%;margin-top:18px;padding:14px;text-align:center;border-radius:12px;cursor:pointer;
+    background:linear-gradient(90deg,#8a6a1c,#d4af37 45%,#8a6a1c);color:#1a1206;font-size:16px;font-weight:800;letter-spacing:2px;border:0}
+  .wxbtn:active{transform:scale(.985)}
+  .wxlink{margin-top:12px;font-size:11px;color:#6f7fa0;word-break:break-all;text-align:center;line-height:1.6;
+    background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.15);border-radius:8px;padding:9px 10px}
+  .wxtry{display:block;margin-top:13px;text-align:center;font-size:12.5px;color:#7f8eae;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <span class="dot"></span>
+    <span class="name" id="brandName">彭不乐盘前密电</span>
+    <span class="sep">/</span>
+    <span class="sub">DEC证券开户</span>
+  </div>
+
+  <div class="stage">
+    <div class="gold-ring">
+      <svg viewBox="0 0 104 104">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbe9a0"/>
+            <stop offset="55%" stop-color="#d4af37"/>
+            <stop offset="100%" stop-color="#8a6a1c" stop-opacity=".2"/>
+          </linearGradient>
+        </defs>
+        <circle cx="52" cy="52" r="46" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="3"/>
+        <circle class="ring-spin" cx="52" cy="52" r="46" fill="none" stroke="url(#g1)" stroke-width="3"
+                stroke-linecap="round" stroke-dasharray="70 220"/>
+      </svg>
+      <div class="ring-core"><span>DEC</span></div>
+    </div>
+
+    <h1 id="title">正在匹配最优开户通道</h1>
+    <div class="sub" id="status">正在检测通道可用性，请稍候…</div>
+
+    <div class="bar"><i id="progress"></i></div>
+    <div class="bar-cap"><span id="pct">0%</span><span>自动跳转中</span></div>
+
+    <div class="chan">
+      <div class="ic">🛡</div>
+      <div class="tx">已为你启用 <b id="chanCount">1</b> 条备用通道，如当前通道无法打开，将<b>自动切换</b>下一条</div>
+    </div>
+  </div>
+
+  <div class="wxblock" id="wxblock">
+    <div class="warn">⚠️</div>
+    <h2>访问说明</h2>
+    <p>由于微信限制无法直接打开开户页面<br>请点击下方按钮复制链接<br>在浏览器（Safari / Chrome）打开后将自动匹配可用通道<br>当前通道打不开会自动切换备用通道</p>
+    <button class="wxbtn" id="wxCopy">点此复制链接</button>
+    <div class="wxlink" id="wxLink"></div>
+    <span class="wxtry" id="wxTry">仍要尝试直接打开 ›</span>
+  </div>
+
+  <div class="fallback" id="fallback">
+    <div class="tip">没有自动跳转？请手动选择通道 👇</div>
+    <div id="links"></div>
+  </div>
+
+  <div class="foot">DEC证券 · 多重监管 · 资金独立存放</div>
+</div>
+
+<script>
+/* ==========================================================================
+   ★★★ 配置区：只需改这里 ★★★
+   mode: "priority" = 主用优先，失败自动切备用（推荐）
+         "rotate"   = 轮询均分，每次扫码按顺序换一条通道
+   links: 按优先级从上到下排列，name 会显示在手动兜底按钮上
+   ========================================================================== */
+const CONFIG = {
+  mode: "priority",
+  delay: 1200,          // 自动跳转前停留毫秒数
+  timeout: 6000,        // 超过这个时间还没跳成功，自动切下一条（毫秒）
+  /* 渠道 ref 映射：URL 带 ?owner=mark 时用 mark 的 ref，默认 pb */
+  refs: {
+    pb:   "S-LDSH132/1",
+    mark: "S-LDSH23/1",
+    dd:   "S-LDSH97/10"
+  },
+  /* 链接模板，{REF} 会被替换成上面的 ref */
+  links: [
+    { name: "开户通道 A", url: "https://connect.globaldfxcore.com/auth/register/?ref={REF}", tag: "" },
+    { name: "开户通道 B", url: "https://console.globaldfxcore.com/auth/register/?ref={REF}", tag: "备用" },
+    { name: "开户通道 C", url: "https://console.login-decodefx.com/auth/register/?ref={REF}", tag: "备用" },
+    { name: "开户通道 D", url: "https://connect.globaldfxportal.com/auth/register/?ref={REF}", tag: "备用" },
+    { name: "开户通道 E", url: "https://console.dfxportal.com/auth/register/?ref={REF}", tag: "备用" },
+    { name: "开户通道 F", url: "https://secure.dfxservice.com/auth/register/?ref={REF}", tag: "备用" }
+  ]
+};
+
+/* ========================= 以下逻辑无需改动 ========================= */
+/* ---- 云端统计：扫码进入 / 跳转开户 两个事件 ---- */
+function track(type, channel) {
+  /* 已放弃云端统计：纯静态版，保留空函数以兼容调用点 */
+}
+
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const owner = (qs.get('owner') || 'pb').toLowerCase();
+  const REF = (CONFIG.refs && CONFIG.refs[owner]) || CONFIG.refs.pb;
+  const valid = CONFIG.links
+    .map(function (l) { return { name: l.name, tag: l.tag, url: (l.url || '').replace('{REF}', REF) }; })
+    .filter(function (l) { return l.url.indexOf('http') === 0; });
+  const $ = function (id) { return document.getElementById(id); };
+
+  if (!valid.length) {
+    $('title').textContent = '通道配置中';
+    $('status').textContent = '请联系客户经理获取开户链接';
+    $('progress').style.width = '100%';
+    $('pct').textContent = '100%';
+    return;
+  }
+
+  if (owner === 'mark') $('brandName').textContent = '大表哥-Mark';
+  if (owner === 'dd') $('brandName').textContent = '叮叮';
+  $('chanCount').textContent = valid.length;
+
+  // 统计：扫码进入
+  track('scan');
+
+  // 决定本次使用哪条
+  function pickIndex() {
+    const forced = qs.get('c');                    // 支持 ?c=1 强制指定第几条
+    if (forced && valid[Number(forced) - 1]) return Number(forced) - 1;
+    if (CONFIG.mode === 'rotate') {
+      let n = 0;
+      try { n = Number(localStorage.getItem('dec_rot') || '0'); } catch (e) {}
+      try { localStorage.setItem('dec_rot', String((n + 1) % valid.length)); } catch (e) {}
+      return n % valid.length;
+    }
+    return 0;
+  }
+
+  let idx = pickIndex();
+  let jumped = false;
+  let pct = 0;
+
+  // 手动兜底按钮
+  const box = $('links');
+  valid.forEach(function (l, i) {
+    const a = document.createElement('a');
+    a.className = 'link-btn';
+    a.href = l.url;
+    a.rel = 'noopener';
+    a.innerHTML = '<span>' + l.name + (l.tag ? '<span class="tag">' + l.tag + '</span>' : '') + '</span><span class="arrow">›</span>';
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      track('register', l.name);          // 统计：手动点兜底按钮开户
+      setTimeout(function () { location.href = l.url; }, 250);
+    });
+    box.appendChild(a);
+  });
+
+  // 进度动画
+  const timer = setInterval(function () {
+    pct = Math.min(pct + 8, 96);
+    $('progress').style.width = pct + '%';
+    $('pct').textContent = Math.round(pct) + '%';
+  }, 90);
+
+  function go(i, auto) {
+    const l = valid[i];
+    if (!l) return;
+    jumped = false;
+    $('status').textContent = '正在进入 ' + l.name + '…';
+    $('progress').style.width = '100%';
+    $('pct').textContent = '100%';
+    clearInterval(timer);
+
+    // 检测是否真的离开本页：若 timeout 内仍在当前页，视为打不开 → 切下一条
+    const before = Date.now();
+    let fallbackTimer = null;
+
+    function next() {
+      if (jumped) return;
+      if (document.visibilityState === 'visible') {
+        if (i + 1 < valid.length) {
+          $('status').textContent = '当前通道响应超时，正在切换备用通道…';
+          go(i + 1, true);
+        } else {
+          $('title').textContent = '通道暂时无法访问';
+          $('status').textContent = '请点击下方按钮手动选择通道';
+          $('fallback').classList.add('show');
+        }
+      }
+    }
+
+    setTimeout(function () {
+      track('register', l.name);          // 统计：跳转开户
+      setTimeout(function () {
+        try { location.href = l.url; } catch (e) {}
+        fallbackTimer = setTimeout(next, CONFIG.timeout);
+      }, 250);
+    }, auto ? 300 : CONFIG.delay);
+
+    window.addEventListener('beforeunload', function () {
+      jumped = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+    }, { once: true });
+  }
+
+  // 用户切到后台（微信内置浏览器常见）就不做超时判定
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') jumped = true;
+  });
+
+  // 微信内置浏览器：无法直接打开外部开户页 → 展示复制链接面板
+  const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+
+  // 显示兜底入口（不打断自动跳转）；微信模式下不显示，避免把复制面板挤到页面底部
+  if (!isWeChat) setTimeout(function () { $('fallback').classList.add('show'); }, CONFIG.delay + 1800);
+
+  function copyText(t, cb) {
+    function legacy() {
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(t).then(function () { cb(true); }, legacy);
+    } else { legacy(); }
+  }
+
+  if (isWeChat) {
+    clearInterval(timer);
+    $('progress').style.width = '100%';
+    $('pct').textContent = '100%';
+    document.querySelector('.bar').style.display = 'none';
+    document.querySelector('.bar-cap').style.display = 'none';
+    document.title = '请复制链接到浏览器打开';
+    $('title').textContent = '检测到您在微信内打开';
+    $('status').textContent = '请复制链接后使用浏览器访问';
+
+    // 微信里复制入口页自身链接（保留 sharecode / owner / c 参数）：
+    // 客户在浏览器打开后重新走自动匹配 + 6 通道故障切换，单条开户链接失效也不影响
+    const target = location.href;
+    $('wxLink').textContent = target;
+    $('wxCopy').addEventListener('click', function () {
+      track('register', '微信复制');           // 统计：微信内复制链接开户
+      copyText(target, function (ok) {
+        $('wxCopy').textContent = ok ? '已复制 ✓ 请打开浏览器粘贴访问' : '复制失败，请长按上方链接手动复制';
+      });
+    });
+    $('wxTry').addEventListener('click', function () {
+      $('wxblock').classList.remove('show');
+      go(pickIndex(), false);
+    });
+    $('wxblock').classList.add('show');
+  } else {
+    go(idx, false);
+  }
+})();
+</script>
+</body>
+</html>
