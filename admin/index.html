@@ -151,7 +151,7 @@
 const CONFIG = {
   mode: "priority",
   delay: 900,           // 自动开始检测前停留毫秒数
-  timeout: 4500,        // 单条通道探测超时（毫秒）
+  timeout: 8000,        // 单条通道探测超时（毫秒）
   links: [
     { name: "secure.dfxcore.com",           url: "https://secure.dfxcore.com",           tag: "主用" },
     { name: "secure.globaldfxcore.com",     url: "https://secure.globaldfxcore.com",     tag: "备用" },
@@ -221,7 +221,7 @@ const CONFIG = {
       const t = setTimeout(function () {
         if (!settled) { settled = true; try { ctrl.abort(); } catch (e) {} resolve(false); }
       }, ms);
-      fetch(url, { mode: 'no-cors', cache: 'no-store', redirect: 'follow', signal: ctrl.signal })
+      fetch(url, { mode: 'no-cors', cache: 'no-store', redirect: 'manual', signal: ctrl.signal })
         .then(function () { if (!settled) { settled = true; clearTimeout(t); resolve(true); } })
         .catch(function () { if (!settled) { settled = true; clearTimeout(t); resolve(false); } });
     });
