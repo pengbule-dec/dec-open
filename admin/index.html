@@ -188,12 +188,13 @@ const CONFIG = {
 
   // 手动兜底按钮
   const box = $('links');
-  valid.forEach(function (l) {
+  valid.forEach(function (l, i) {
     const a = document.createElement('a');
     a.className = 'link-btn';
     a.href = l.url;
     a.rel = 'noopener';
-    a.innerHTML = '<span>' + l.name + (l.tag ? '<span class="tag">' + l.tag + '</span>' : '') + '</span><span class="arrow">›</span>';
+    const label = '通道 ' + String(i + 1).padStart(2, '0');
+    a.innerHTML = '<span>' + label + (l.tag ? '<span class="tag">' + l.tag + '</span>' : '') + '</span><span class="arrow">›</span>';
     box.appendChild(a);
   });
 
@@ -233,11 +234,11 @@ const CONFIG = {
     running = true;
     for (let i = 0; i < valid.length; i++) {
       const l = valid[i];
-      $('status').textContent = '正在检测 ' + l.name + '…';
+      $('status').textContent = '正在匹配可用通道…';
       const ok = await probe(l.url, CONFIG.timeout);
       if (ok) {
         finish();
-        $('status').textContent = '正在进入 ' + l.name + '…';
+        $('status').textContent = '正在进入客户门户…';
         setTimeout(function () { try { location.href = l.url; } catch (e) {} }, 200);
         return;
       }
