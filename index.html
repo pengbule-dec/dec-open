@@ -160,7 +160,8 @@ const CONFIG = {
     dd:   "S-LDSH97/10",
     leo:  "S-LDSH24/10",
     jack: "S-LDSH22/17",
-    xiao: "S-LDSH135/30"
+    xiao: "S-LDSH135/30",
+    nora: "S-LDSH63/1"
   },
   /* 链接模板，{REF} 会被替换成上面的 ref */
   links: [
@@ -202,6 +203,7 @@ function track(type, channel) {
   if (owner === 'leo') $('brandName').textContent = 'Leo';
   if (owner === 'jack') $('brandName').textContent = 'Jack';
   if (owner === 'xiao') $('brandName').textContent = '笑笑';
+  if (owner === 'nora') $('brandName').textContent = 'Nora';
   $('chanCount').textContent = valid.length;
 
   // 统计：扫码进入
