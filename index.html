@@ -165,7 +165,8 @@ const CONFIG = {
     haydn: "S-LDSH1/1",
     una: "S-LDSH125/4",
     doriane: "S-LDSH68/15",
-    keke: "S-LDSH2/18"
+    keke: "S-LDSH2/18",
+    elena: "S-LDSH228/2"
   },
   /* 链接模板，{REF} 会被替换成上面的 ref */
   links: [
@@ -212,6 +213,7 @@ function track(type, channel) {
   if (owner === 'una') $('brandName').textContent = 'Una';
   if (owner === 'doriane') $('brandName').textContent = 'Doriane';
   if (owner === 'keke') $('brandName').textContent = 'keke';
+  if (owner === 'elena') $('brandName').textContent = 'Elena';
   $('chanCount').textContent = valid.length;
 
   // 统计：扫码进入
