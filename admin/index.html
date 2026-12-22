@@ -134,11 +134,6 @@
     <span class="wxtry" id="wxTry">仍要尝试直接打开 ›</span>
   </div>
 
-  <div class="fallback" id="fallback">
-    <div class="tip">没有自动跳转？请手动选择通道 👇</div>
-    <div id="links"></div>
-  </div>
-
   <div class="foot">DEC证券 · 客户门户</div>
 </div>
 
@@ -186,30 +181,25 @@ const CONFIG = {
   }
   $('chanCount').textContent = valid.length;
 
-  // 手动兜底按钮
-  const box = $('links');
-  valid.forEach(function (l, i) {
-    const a = document.createElement('a');
-    a.className = 'link-btn';
-    a.href = l.url;
-    a.rel = 'noopener';
-    const label = '通道 ' + String(i + 1).padStart(2, '0');
-    a.innerHTML = '<span>' + label + (l.tag ? '<span class="tag">' + l.tag + '</span>' : '') + '</span><span class="arrow">›</span>';
-    box.appendChild(a);
-  });
-
   let pct = 0;
-  const timer = setInterval(function () {
-    pct = Math.min(pct + 8, 96);
-    $('progress').style.width = pct + '%';
-    $('pct').textContent = Math.round(pct) + '%';
-  }, 90);
-
+  let timer = null;
+  function startProgress() {
+    clearInterval(timer);
+    pct = 0;
+    $('progress').style.width = '0%';
+    $('pct').textContent = '0%';
+    timer = setInterval(function () {
+      pct = Math.min(pct + 8, 96);
+      $('progress').style.width = pct + '%';
+      $('pct').textContent = Math.round(pct) + '%';
+    }, 90);
+  }
   function finish() {
     clearInterval(timer);
     $('progress').style.width = '100%';
     $('pct').textContent = '100%';
   }
+  startProgress();
 
   // 探测单条通道是否可达：no-cors fetch 只关心能不能连上，不读取内容
   function probe(url, ms) {
@@ -229,24 +219,35 @@ const CONFIG = {
   }
 
   let running = false;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function run() {
     if (running) return;
     running = true;
-    for (let i = 0; i < valid.length; i++) {
-      const l = valid[i];
-      $('status').textContent = '正在匹配可用通道…';
-      const ok = await probe(l.url, CONFIG.timeout);
-      if (ok) {
-        finish();
-        $('status').textContent = '正在进入客户门户…';
-        setTimeout(function () { try { location.href = l.url; } catch (e) {} }, 200);
-        return;
+    let round = 0;
+    while (true) {
+      if (round === 0) {
+        $('title').textContent = '正在匹配最优登录通道';
+        $('status').textContent = '正在匹配可用通道…';
       }
+      for (let i = 0; i < valid.length; i++) {
+        const l = valid[i];
+        const ok = await probe(l.url, CONFIG.timeout);
+        if (ok) {
+          finish();
+          $('title').textContent = '正在进入客户门户';
+          $('status').textContent = '正在进入客户门户…';
+          setTimeout(function () { try { location.href = l.url; } catch (e) {} }, 200);
+          return;
+        }
+      }
+      // 本轮全部通道不可达：静默等待后自动开始下一轮，无需手动操作
+      round++;
+      finish();
+      $('title').textContent = '正在重新匹配通道';
+      $('status').textContent = '网络稍慢，正在自动重试（第 ' + round + ' 次）';
+      await wait(2500);
+      startProgress();
     }
-    finish();
-    $('title').textContent = '通道暂时无法访问';
-    $('status').textContent = '请点击下方按钮手动选择通道';
-    $('fallback').classList.add('show');
   }
 
   // 微信内置浏览器：无法直接打开外部登录页 → 展示复制链接面板
