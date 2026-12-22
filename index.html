@@ -162,7 +162,8 @@ const CONFIG = {
     jack: "S-LDSH22/17",
     xiao: "S-LDSH135/30",
     nora: "S-LDSH63/1",
-    haydn: "S-LDSH1/1"
+    haydn: "S-LDSH1/1",
+    una: "S-LDSH125/4"
   },
   /* 链接模板，{REF} 会被替换成上面的 ref */
   links: [
@@ -206,6 +207,7 @@ function track(type, channel) {
   if (owner === 'xiao') $('brandName').textContent = '笑笑';
   if (owner === 'nora') $('brandName').textContent = 'Nora';
   if (owner === 'haydn') $('brandName').textContent = 'Haydn';
+  if (owner === 'una') $('brandName').textContent = 'Una';
   $('chanCount').textContent = valid.length;
 
   // 统计：扫码进入
