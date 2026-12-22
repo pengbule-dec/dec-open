@@ -157,7 +157,8 @@ const CONFIG = {
   refs: {
     pb:   "S-LDSH132/1",
     mark: "S-LDSH23/1",
-    dd:   "S-LDSH97/10"
+    dd:   "S-LDSH97/10",
+    leo:  "S-LDSH24"
   },
   /* 链接模板，{REF} 会被替换成上面的 ref */
   links: [
@@ -196,6 +197,7 @@ function track(type, channel) {
 
   if (owner === 'mark') $('brandName').textContent = '大表哥-Mark';
   if (owner === 'dd') $('brandName').textContent = '叮叮';
+  if (owner === 'leo') $('brandName').textContent = 'Leo';
   $('chanCount').textContent = valid.length;
 
   // 统计：扫码进入
