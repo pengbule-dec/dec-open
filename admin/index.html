@@ -202,19 +202,39 @@ const CONFIG = {
   startProgress();
 
   // 探测单条通道是否可达：no-cors fetch 只关心能不能连上，不读取内容
-  function probe(url, ms) {
-    if (typeof AbortController === 'undefined' || typeof fetch === 'undefined') {
-      return Promise.resolve(true);   // 老浏览器：跳过探测，直接按原逻辑尝试
-    }
+  // 返回 'ok' | 'fail' | 'unknown'
+  // 说明：iOS Safari 对 no-cors + redirect:'manual' 支持不稳定，会直接 reject，
+  // 所以先试默认（跟随跳转），失败再试 manual；iOS 上连续失败视为「无法判断」，
+  // 不能当作不可达，否则会像以前一样明明网络正常却一直重试。
+  const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function fetchOnce(url, ms, manual) {
     return new Promise(function (resolve) {
+      if (typeof AbortController === 'undefined' || typeof fetch === 'undefined') { resolve('unknown'); return; }
       const ctrl = new AbortController();
       let settled = false;
       const t = setTimeout(function () {
-        if (!settled) { settled = true; try { ctrl.abort(); } catch (e) {} resolve(false); }
+        if (!settled) { settled = true; try { ctrl.abort(); } catch (e) {} resolve('fail'); }
       }, ms);
-      fetch(url, { mode: 'no-cors', cache: 'no-store', redirect: 'manual', signal: ctrl.signal })
-        .then(function () { if (!settled) { settled = true; clearTimeout(t); resolve(true); } })
-        .catch(function () { if (!settled) { settled = true; clearTimeout(t); resolve(false); } });
+      const opt = { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal };
+      if (manual) opt.redirect = 'manual';
+      fetch(url, opt).then(function () {
+        if (!settled) { settled = true; clearTimeout(t); resolve('ok'); }
+      }).catch(function () {
+        if (!settled) { settled = true; clearTimeout(t); resolve('fail'); }
+      });
+    });
+  }
+
+  function probe(url, ms) {
+    if (typeof fetch === 'undefined' || typeof AbortController === 'undefined') return Promise.resolve('unknown');
+    return fetchOnce(url, ms, false).then(function (a) {
+      if (a === 'ok') return 'ok';
+      return fetchOnce(url, ms, true).then(function (b) {
+        if (b === 'ok') return 'ok';
+        return isIOS ? 'unknown' : 'fail';
+      });
     });
   }
 
@@ -229,16 +249,27 @@ const CONFIG = {
         $('title').textContent = '正在匹配最优登录通道';
         $('status').textContent = '正在匹配可用通道…';
       }
+      let fallbackTo = null;
       for (let i = 0; i < valid.length; i++) {
         const l = valid[i];
-        const ok = await probe(l.url, CONFIG.timeout);
-        if (ok) {
+        const st = await probe(l.url, CONFIG.timeout);
+        if (st === 'ok') {
           finish();
           $('title').textContent = '正在进入客户门户';
           $('status').textContent = '正在进入客户门户…';
           setTimeout(function () { try { location.href = l.url; } catch (e) {} }, 200);
           return;
         }
+        if (st === 'unknown' && !fallbackTo) fallbackTo = l;
+      }
+      // 探测结果不确定（如 iOS Safari 拒绝跨域探测）：直接尝试进入第一条待定通道，
+      // 宁可交给浏览器去打开，也不要卡在「永远重试」
+      if (fallbackTo) {
+        finish();
+        $('title').textContent = '正在进入客户门户';
+        $('status').textContent = '正在进入客户门户…';
+        setTimeout(function () { try { location.href = fallbackTo.url; } catch (e) {} }, 200);
+        return;
       }
       // 本轮全部通道不可达：静默等待后自动开始下一轮，无需手动操作
       round++;
